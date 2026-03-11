@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#111318"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TSX Pro"/>
+<title>TSX AI Pro</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23111318'/%3E%3Ctext x='90' y='118' font-size='80' text-anchor='middle' fill='%234ade80'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#111318; --s1:#1a1d23; --s2:#16191f; --br:#2a2d35; --br2:#22252c;
+  --g:#4ade80; --g2:#22c55e; --r:#f87171; --a:#fb923c; --b:#60a5fa;
+  --t:#d1d5db; --mu:#6b7280; --di:#374151;
+  --f:'DM Sans',system-ui,sans-serif;
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+  --tbh:60px;
+}
+
+/* reset — inputs get NO user-select or callout restrictions */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{
+height:100%;
+background:var(–bg);
+color:var(–t);
+font-family:var(–f);
+font-size:15px;
+overflow:hidden;
+-webkit-text-size-adjust:100%;
+}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* shell */
+#app{
+display:flex;
+flex-direction:column;
+height:100svh;
+height:100vh; /* fallback */
+}
+@supports(height:100svh){#app{height:100svh}}
+
+/* topbar */
+.topbar{
+flex-shrink:0;
+background:var(–s2);
+border-bottom:1px solid var(–br);
+padding:calc(var(–st) + 10px) 16px 10px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.topbar-title{font-size:14px;font-weight:600;color:#e5e7eb}
+.topbar-sub{font-size:11px;color:var(–mu);margin-top:1px}
+.status-pill{
+display:flex;align-items:center;gap:6px;
+background:var(–s1);border:1px solid var(–br);
+border-radius:20px;padding:4px 10px;
+font-size:11px;color:var(–mu);
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(–mu);flex-shrink:0}
+.dot.on{background:var(–g);animation:pulse 2s infinite}
+
+/* pages */
+.pages{flex:1;overflow:hidden;position:relative;min-height:0}
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.page.active{display:flex}
+.scroll{
+flex:1;
+overflow-y:auto;
+-webkit-overflow-scrolling:touch;
+padding:16px;
+padding-bottom:calc(var(–tbh) + var(–sb) + 24px);
+}
+
+/* tabbar — always fully visible */
+.tabbar{
+flex-shrink:0;
+background:var(–s2);
+border-top:1px solid var(–br);
+display:flex;
+padding-bottom:calc(var(–sb) + 4px);
+z-index:200;
+}
+.tab{
+flex:1;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:8px 2px;
+border:none;
+background:transparent;
+color:var(–mu);
+font-family:var(–f);
+font-size:9px;
+font-weight:500;
+gap:3px;
+height:var(–tbh);
+letter-spacing:0.3px;
+transition:color 0.15s;
+}
+.tab.active{color:var(–g)}
+.tab-icon{font-size:20px;line-height:1}
+
+/* cards */
+.card{background:var(–s1);border:1px solid var(–br);border-radius:12px;padding:16px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:var(–mu);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+
+/* inputs — fully open, no restrictions */
+input,textarea,select{
+background:var(–bg);
+border:1px solid var(–br);
+color:var(–t);
+font-family:var(–f);
+font-size:16px; /* 16px prevents iOS zoom */
+padding:11px 13px;
+border-radius:10px;
+width:100%;
+outline:none;
+-webkit-appearance:none;
+appearance:none;
+display:block;
+}
+input:focus,textarea:focus,select:focus{border-color:var(–g2)}
+input::placeholder,textarea::placeholder{color:var(–di)}
+textarea{resize:none;min-height:90px;line-height:1.5}
+select{
+background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘12’ height=‘7’%3E%3Cpath d=‘M1 1l5 5 5-5’ stroke=’%236b7280’ fill=‘none’ stroke-width=‘1.5’ stroke-linecap=‘round’/%3E%3C/svg%3E”);
+background-repeat:no-repeat;
+background-position:right 13px center;
+padding-right:36px;
+}
+
+/* form helpers */
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:11px;color:var(–mu);font-weight:500;margin-bottom:5px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fg2 .fg{margin:0}
+
+/* buttons */
+.btn{
+border:none;font-family:var(–f);font-size:13px;font-weight:600;
+border-radius:10px;padding:13px 18px;display:block;width:100%;
+text-align:center;transition:opacity 0.15s,transform 0.1s;
+}
+.btn:active{opacity:0.8;transform:scale(0.98)}
+.btn-g{background:var(–g);color:#0a1a0f}
+.btn-r{background:var(–r);color:#fff}
+.btn-b{background:var(–b);color:#030d1f}
+.btn-a{background:var(–a);color:#1a0a00}
+.btn-ghost{background:var(–s1);color:var(–t);border:1px solid var(–br)}
+.btn-sm{padding:8px 14px;font-size:12px;width:auto;display:inline-block}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+
+/* upload zone */
+.upload-zone{
+border:2px dashed var(–br);border-radius:12px;
+padding:28px 16px;text-align:center;cursor:pointer;
+background:var(–s1);position:relative;
+transition:border-color 0.2s;
+}
+.upload-zone input[type=file]{
+position:absolute;inset:0;width:100%;height:100%;
+opacity:0;cursor:pointer;font-size:16px;
+-webkit-appearance:none;
+}
+.upload-zone.has-img{border:2px solid var(–g2)}
+
+/* chart preview */
+.chart-img{width:100%;border-radius:8px;display:block;max-height:220px;object-fit:contain;background:var(–s2)}
+
+/* kv rows */
+.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(–br2)}
+.kv:last-child{border-bottom:none}
+.kv-k{font-size:12px;color:var(–mu);flex-shrink:0;padding-right:8px}
+.kv-v{font-size:13px;font-weight:500;text-align:right}
+
+/* stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-cell{background:var(–s2);border-radius:10px;padding:12px 8px;text-align:center}
+.stat-label{font-size:10px;color:var(–mu);margin-bottom:4px}
+.stat-val{font-size:18px;font-weight:600}
+
+/* progress */
+.pw{margin-bottom:10px}
+.pr{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.pt{height:5px;background:var(–br);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width 0.5s}
+
+/* badges */
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.bg{background:#14532d;color:var(–g)}
+.br2{background:#450a0a;color:var(–r)}
+.ba{background:#431407;color:var(–a)}
+.bb{background:#172554;color:var(–b)}
+.bn{background:var(–s2);color:var(–mu);border:1px solid var(–br)}
+
+/* setup grid */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sc{background:var(–s2);border-radius:8px;padding:10px;text-align:center}
+.sc-l{font-size:10px;color:var(–mu);margin-bottom:3px}
+.sc-v{font-size:14px;font-weight:600}
+
+/* instr chips */
+.ichips{display:flex;flex-wrap:wrap;gap:6px}
+.ic{
+padding:7px 14px;border-radius:20px;font-size:13px;font-weight:500;
+border:1px solid var(–br);color:var(–mu);cursor:pointer;
+background:transparent;font-family:var(–f);transition:all 0.15s;
+}
+.ic.sel{background:var(–g);color:#0a1a0f;border-color:var(–g);font-weight:600}
+
+/* interval chips */
+.int-chips{display:flex;gap:6px}
+.int-c{
+padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;
+border:1px solid var(–br);color:var(–mu);cursor:pointer;
+background:transparent;font-family:var(–f);
+}
+.int-c.sel{border-color:var(–g);color:var(–g)}
+
+/* commentary */
+.comm-item{border-left:3px solid var(–g);padding:10px 12px;background:rgba(74,222,128,0.04);margin-bottom:8px;border-radius:0 8px 8px 0}
+.comm-item.warn{border-color:var(–a);background:rgba(251,146,60,0.04)}
+.comm-item.crit{border-color:var(–r);background:rgba(248,113,113,0.04)}
+.comm-time{font-size:10px;color:var(–mu);margin-bottom:4px}
+.comm-text{font-size:13px;color:#9ca3af;line-height:1.6}
+
+/* trade rows */
+.trade-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(–br2)}
+.trade-row:last-child{border:none}
+
+/* chat */
+.chat-body{
+flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+padding:14px;display:flex;flex-direction:column;gap:10px;
+min-height:0;
+}
+.bubble{max-width:85%;padding:10px 14px;font-size:13px;line-height:1.65;border-radius:14px;word-break:break-word}
+.bubble.u{align-self:flex-end;background:var(–g);color:#0a1a0f;border-radius:14px 14px 4px 14px;font-weight:500}
+.bubble.a{align-self:flex-start;background:var(–s1);color:var(–t);border:1px solid var(–br);border-radius:14px 14px 14px 4px}
+.bubble.s{align-self:center;background:var(–s2);color:var(–mu);font-size:12px;border-radius:8px;padding:6px 12px;max-width:95%}
+.bfrom{font-size:10px;color:var(–mu);margin-bottom:4px;font-weight:600;letter-spacing:0.5px}
+.chat-bar{
+flex-shrink:0;
+background:var(–s2);border-top:1px solid var(–br);
+padding:10px 14px;
+padding-bottom:calc(var(–sb) + 10px);
+display:flex;gap:8px;align-items:center;
+}
+.chat-bar input{flex:1;border-radius:22px;padding:10px 16px;font-size:16px;margin:0}
+.chat-send{
+width:40px;height:40px;border-radius:50%;border:none;
+background:var(–g);color:#0a1a0f;font-size:18px;font-weight:700;
+display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* insight items */
+.ii{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(–br2)}
+.ii:last-child{border:none}
+.ii-text{font-size:13px;color:#9ca3af;line-height:1.6}
+
+/* loading */
+.loading{display:flex;align-items:center;gap:10px;color:var(–a);font-size:13px;padding:16px 0}
+.spin{width:18px;height:18px;border:2px solid var(–br);border-top-color:var(–g);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+
+/* empty */
+.empty{text-align:center;padding:32px 16px;color:var(–mu);font-size:13px;line-height:1.8}
+
+/* animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.up{animation:up 0.25s ease-out}
+
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-thumb{background:var(–br)}
+</style>
+
+</head>
+<body>
+<div id="app">
+
+  <!-- topbar -->
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">⚡ TSX AI Pro</div>
+      <div class="topbar-sub">TopStep 50K</div>
+    </div>
+    <div class="status-pill">
+      <div class="dot" id="dot"></div>
+      <span id="statusTxt">Not connected</span>
+    </div>
+  </div>
+
+  <!-- pages -->
+
+  <div class="pages">
+
+```
+<!-- ══ CHART ═══════════════════════════════════════════════ -->
+<div class="page active" id="pg-chart">
+  <div class="scroll" id="chartScroll">
+
+    <div class="card" id="apiWarn" style="display:none;border-color:var(--a)">
+      <div class="card-title" style="color:var(--a)">⚠ API Key Required</div>
+      <p style="font-size:13px;color:var(--mu);margin-bottom:12px;line-height:1.6">Add your Anthropic API key in Settings.</p>
+      <button class="btn btn-a" onclick="nav('settings')">Go to Settings →</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Instrument</div>
+      <div class="ichips">
+        <button class="ic sel" data-i="NQ"  onclick="pickI(this)">NQ</button>
+        <button class="ic"     data-i="MNQ" onclick="pickI(this)">MNQ</button>
+        <button class="ic"     data-i="ES"  onclick="pickI(this)">ES</button>
+        <button class="ic"     data-i="MES" onclick="pickI(this)">MES</button>
+        <button class="ic"     data-i="CL"  onclick="pickI(this)">CL</button>
+        <button class="ic"     data-i="GC"  onclick="pickI(this)">GC</button>
+        <button class="ic"     data-i="RTY" onclick="pickI(this)">RTY</button>
+        <button class="ic"     data-i="YM"  onclick="pickI(this)">YM</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Chart Screenshot</div>
+      <div class="upload-zone" id="chartZone">
+        <input type="file" accept="image/*" id="chartFile"/>
+        <div id="chartPH">
+          <div style="font-size:32px;margin-bottom:8px">📸</div>
+          <div style="font-size:13px;color:var(--t);margin-bottom:3px">Tap to upload chart</div>
+          <div style="font-size:11px;color:var(--mu)">Screenshot from your trading platform</div>
+        </div>
+        <img id="chartImg" style="display:none;width:100%;border-radius:8px;max-height:220px;object-fit:contain;position:relative;z-index:-1"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Context (optional)</div>
+      <textarea id="chartNotes" placeholder="What are you looking for? e.g. long setup above VWAP on NQ..."></textarea>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn btn-g" onclick="doAnalyze()">⚡ Analyze</button>
+      <button class="btn btn-b" onclick="doSetups()">🎯 Setups</button>
+    </div>
+
+    <div class="loading" id="chartLoad" style="display:none">
+      <div class="spin"></div><span id="chartLoadTxt">Analyzing...</span>
+    </div>
+
+    <div id="chartOut"></div>
+
+  </div>
+</div>
+
+<!-- ══ BOT ════════════════════════════════════════════════ -->
+<div class="page" id="pg-bot">
+  <div class="scroll">
+
+    <div class="card">
+      <div class="card-title">Live AI Commentary</div>
+      <p style="font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:14px">Upload your chart screenshot. AI gives running commentary at your chosen interval.</p>
+
+      <div class="upload-zone" id="botZone" style="margin-bottom:12px">
+        <input type="file" accept="image/*" id="botFile"/>
+        <div id="botPH">
+          <div style="font-size:32px;margin-bottom:8px">📸</div>
+          <div style="font-size:13px;color:var(--t)">Upload chart for commentary</div>
+          <div style="font-size:11px;color:var(--mu);margin-top:3px">Re-upload anytime to update</div>
+        </div>
+        <img id="botImg" style="display:none;width:100%;border-radius:8px;max-height:220px;object-fit:contain;position:relative;z-index:-1"/>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--mu)">Interval:</span>
+        <div class="int-chips">
+          <button class="int-c"     id="i10" onclick="setInterval2(10)">10s</button>
+          <button class="int-c sel" id="i20" onclick="setInterval2(20)">20s</button>
+          <button class="int-c"     id="i30" onclick="setInterval2(30)">30s</button>
+          <button class="int-c"     id="i60" onclick="setInterval2(60)">60s</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-g" id="botBtn" onclick="toggleBot()">▶ Start</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearFeed()" style="flex:0;white-space:nowrap">Clear</button>
+      </div>
+    </div>
+
+    <div id="botFeed">
+      <div class="empty">Start commentary to see live AI analysis here.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TRADES ═════════════════════════════════════════════ -->
+<div class="page" id="pg-trades">
+  <div class="scroll">
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">TopStep 50K</div>
+        <span class="badge bn" id="tsStatus">No trades</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="stat-label">Win Rate</div><div class="stat-val" id="sWR" style="color:var(--mu)">—</div></div>
+        <div class="stat-cell"><div class="stat-label">Net P&L</div><div class="stat-val" id="sPnl" style="color:var(--mu)">$0</div></div>
+        <div class="stat-cell"><div class="stat-label">R:R</div><div class="stat-val" id="sRR" style="color:var(--mu)">—</div></div>
+      </div>
+      <div class="pw">
+        <div class="pr"><span style="color:var(--mu)">Profit target</span><span id="lPnl" style="color:var(--g)">$0 / $3,000</span></div>
+        <div class="pt"><div class="pf" id="bPnl" style="width:0%;background:var(--g)"></div></div>
+      </div>
+      <div class="pw">
+        <div class="pr"><span style="color:var(--mu)">Max drawdown</span><span id="lDD" style="color:var(--g)">$0 / $2,000</span></div>
+        <div class="pt"><div class="pf" id="bDD" style="width:0%;background:var(--g)"></div></div>
+      </div>
+      <div class="pw">
+        <div class="pr"><span style="color:var(--mu)">Today's loss</span><span id="lDay" style="color:var(--g)">$0 / $1,000</span></div>
+        <div class="pt"><div class="pf" id="bDay" style="width:0%;background:var(--g)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Log Trade</div>
+      <div class="fg2">
+        <div class="fg"><label>Instrument</label>
+          <select id="tI"><option>NQ</option><option>MNQ</option><option>ES</option><option>MES</option><option>CL</option><option>GC</option><option>RTY</option><option>YM</option></select>
+        </div>
+        <div class="fg"><label>Direction</label>
+          <select id="tD"><option>Long</option><option>Short</option></select>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Entry price</label>
+          <input type="number" id="tEn" placeholder="19500" inputmode="decimal"/>
+        </div>
+        <div class="fg"><label>Exit price</label>
+          <input type="number" id="tEx" placeholder="19540" inputmode="decimal"/>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Contracts</label>
+          <input type="number" id="tQ" value="1" min="1" inputmode="numeric"/>
+        </div>
+        <div class="fg"><label>P&L (leave blank = auto)</label>
+          <input type="number" id="tP" placeholder="auto" inputmode="decimal"/>
+        </div>
+      </div>
+      <div class="fg"><label>Notes</label>
+        <input type="text" id="tN" placeholder="Optional..."/>
+      </div>
+      <div class="row">
+        <button class="btn btn-g" onclick="addTrade()">Add Trade</button>
+        <button class="btn btn-ghost btn-sm" onclick="calcPnl()" style="flex:0;white-space:nowrap;padding:13px 16px">Calc P&L</button>
+      </div>
+      <div id="tMsg" style="font-size:12px;margin-top:10px;min-height:16px"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="card-title" style="margin:0">Trade History</div>
+        <button class="btn btn-ghost btn-sm" onclick="clearTrades()" style="color:var(--r);border-color:var(--r);font-size:11px;padding:5px 10px">Clear All</button>
+      </div>
+      <div id="tradeList"><div class="empty" style="padding:16px">No trades yet.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ INSIGHTS ═══════════════════════════════════════════ -->
+<div class="page" id="pg-insights">
+  <div class="scroll">
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">🧠 Trader Profile</div>
+        <button class="btn btn-b btn-sm" onclick="runAI()" style="font-size:11px;padding:7px 12px">AI Analyze</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="stat-label">Discipline</div><div class="stat-val" id="scD" style="color:var(--mu)">—</div></div>
+        <div class="stat-cell"><div class="stat-label">Consistency</div><div class="stat-val" id="scC" style="color:var(--mu)">—</div></div>
+        <div class="stat-cell"><div class="stat-label">Risk Mgmt</div><div class="stat-val" id="scR" style="color:var(--mu)">—</div></div>
+      </div>
+      <div id="insightSub" style="font-size:12px;color:var(--mu)">Log trades to build your profile.</div>
+    </div>
+
+    <div class="card" id="aiCard" style="display:none">
+      <div class="card-title" style="color:var(--b)">AI Deep Analysis</div>
+      <div class="loading" id="aiLoad" style="display:none"><div class="spin"></div><span>Analyzing all your data...</span></div>
+      <div id="aiOut"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠ Patterns to Fix</div>
+      <div id="wrongPats"><div class="empty" style="padding:10px;font-size:12px">Log trades to detect patterns.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ What's Working</div>
+      <div id="winPats"><div class="empty" style="padding:10px;font-size:12px">Log more wins to find your edge.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📓 Session Journal</div>
+      <div class="fg"><label>Today's notes</label>
+        <textarea id="jInput" placeholder="What happened today? Mistakes, wins, emotions..."></textarea>
+      </div>
+      <button class="btn btn-ghost" onclick="saveJournal()" style="margin-bottom:8px">Save Entry</button>
+      <div id="jMsg" style="font-size:12px;color:var(--g);min-height:16px"></div>
+      <div id="jList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🚩 Flag a Mistake</div>
+      <div class="fg"><label>Pattern type</label>
+        <select id="fType">
+          <option value="revenge">Revenge trading</option>
+          <option value="fomo">FOMO entry</option>
+          <option value="early_exit">Exited too early</option>
+          <option value="late_exit">Held too long</option>
+          <option value="no_stop">No stop loss</option>
+          <option value="oversize">Oversized position</option>
+          <option value="news">Traded during news</option>
+          <option value="tilt">Trading on tilt</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Note (optional)</label>
+        <input type="text" id="fNote" placeholder="What happened?"/>
+      </div>
+      <button class="btn btn-a" onclick="flagIt()">🚩 Flag This</button>
+      <div id="fList" style="margin-top:12px"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ CHAT ═══════════════════════════════════════════════ -->
+<div class="page" id="pg-chat" style="overflow:hidden">
+  <div class="chat-body" id="chatBody">
+    <div class="bubble s">⚡ TSX AI — Ask anything about trading, setups, or your TopStep 50K account.</div>
+  </div>
+  <div class="loading" id="chatLoad" style="display:none;padding:0 16px 8px;flex-shrink:0">
+    <div class="spin"></div><span>Thinking...</span>
+  </div>
+  <div class="chat-bar">
+    <input type="text" id="chatIn" placeholder="Ask anything..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+    <button class="chat-send" id="chatSend">↑</button>
+  </div>
+</div>
+
+<!-- ══ SETTINGS ═══════════════════════════════════════════ -->
+<div class="page" id="pg-settings">
+  <div class="scroll">
+
+    <div class="card" style="border-color:var(--g)">
+      <div class="card-title" style="color:var(--g)">API Key</div>
+      <p style="font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:12px">Get your free key at console.anthropic.com</p>
+      <div class="fg" style="position:relative">
+        <label>Anthropic API Key</label>
+        <input type="password" id="apiIn" placeholder="sk-ant-api03-..." autocomplete="off" style="padding-right:48px"/>
+        <button onclick="toggleKey()" style="position:absolute;right:10px;bottom:11px;background:none;border:none;color:var(--mu);font-size:16px;padding:4px 6px">👁</button>
+      </div>
+      <button class="btn btn-g" onclick="saveKey()">Save & Connect</button>
+      <div id="keyMsg" style="font-size:12px;margin-top:8px;min-height:16px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">TopStep 50K Rules</div>
+      <div class="kv"><span class="kv-k">Profit Target</span><span class="kv-v" style="color:var(--g)">$3,000</span></div>
+      <div class="kv"><span class="kv-k">Daily Loss Limit</span><span class="kv-v" style="color:var(--r)">$1,000</span></div>
+      <div class="kv"><span class="kv-k">Max Drawdown</span><span class="kv-v" style="color:var(--r)">$2,000</span></div>
+      <div class="kv"><span class="kv-k">NQ Max Contracts</span><span class="kv-v" style="color:var(--a)">3</span></div>
+      <div class="kv"><span class="kv-k">Consistency Rule</span><span class="kv-v" style="color:var(--b);font-size:12px">No day &gt; 40% of profits</span></div>
+    </div>
+
+    <div class="card" style="border-color:var(--b)">
+      <div class="card-title" style="color:var(--b)">⚠ Hosting Required</div>
+      <p style="font-size:13px;color:#9ca3af;line-height:1.7;margin-bottom:14px">iOS Safari blocks API calls from local files. You must host this file over HTTPS. Here are the easiest ways:</p>
+      <div style="background:var(--s2);border-radius:10px;padding:14px;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--g);margin-bottom:6px">Option 1 — tiiny.host (free, 2 min)</div>
+        <div style="font-size:12px;color:#9ca3af;line-height:1.7">1. Go to <span style="color:var(--b)">tiiny.host</span> on your computer<br>2. Upload this HTML file<br>3. Get a free HTTPS link<br>4. Open that link in Safari on iPhone<br>5. Share → Add to Home Screen</div>
+      </div>
+      <div style="background:var(--s2);border-radius:10px;padding:14px;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--g);margin-bottom:6px">Option 2 — GitHub Pages (free, permanent)</div>
+        <div style="font-size:12px;color:#9ca3af;line-height:1.7">1. Create a GitHub repo<br>2. Upload the HTML as <span style="color:var(--b)">index.html</span><br>3. Settings → Pages → Deploy from main<br>4. Use the yourname.github.io URL</div>
+      </div>
+      <div style="background:var(--s2);border-radius:10px;padding:14px">
+        <div style="font-size:12px;font-weight:600;color:var(--g);margin-bottom:6px">Option 3 — Netlify Drop (free, instant)</div>
+        <div style="font-size:12px;color:#9ca3af;line-height:1.7">1. Go to <span style="color:var(--b)">app.netlify.com/drop</span><br>2. Drag and drop the HTML file<br>3. Get instant HTTPS URL</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How to Use</div>
+      <div class="kv" style="align-items:flex-start;padding:10px 0"><span class="kv-k" style="min-width:70px">📸 Chart</span><span style="font-size:12px;color:var(--mu);line-height:1.6">Screenshot your chart (Side+Vol Up), upload, tap Analyze.</span></div>
+      <div class="kv" style="align-items:flex-start;padding:10px 0"><span class="kv-k" style="min-width:70px">🤖 AI Bot</span><span style="font-size:12px;color:var(--mu);line-height:1.6">Upload chart + set interval + Start for running commentary.</span></div>
+      <div class="kv" style="align-items:flex-start;padding:10px 0"><span class="kv-k" style="min-width:70px">📊 Trades</span><span style="font-size:12px;color:var(--mu);line-height:1.6">Log trades. TopStep compliance tracked automatically.</span></div>
+      <div class="kv" style="align-items:flex-start;padding:10px 0"><span class="kv-k" style="min-width:70px">🧠 Insights</span><span style="font-size:12px;color:var(--mu);line-height:1.6">Patterns, journal, AI performance analysis.</span></div>
+      <div class="kv" style="align-items:flex-start;padding:10px 0;border:none"><span class="kv-k" style="min-width:70px">Install</span><span style="font-size:12px;color:var(--mu);line-height:1.6">Once hosted: Safari → Share → Add to Home Screen</span></div>
+    </div>
+
+    <button class="btn btn-ghost" onclick="nuke()" style="color:var(--r);border-color:var(--r);font-size:12px">Clear All Data</button>
+    <div style="height:20px"></div>
+
+  </div>
+</div>
+```
+
+  </div><!-- /pages -->
+
+  <!-- tabbar -->
+
+  <div class="tabbar">
+    <button class="tab active" id="tb-chart"    onclick="nav('chart')">   <span class="tab-icon">📸</span>Chart</button>
+    <button class="tab"        id="tb-bot"      onclick="nav('bot')">     <span class="tab-icon">🤖</span>AI Bot</button>
+    <button class="tab"        id="tb-trades"   onclick="nav('trades')">  <span class="tab-icon">📊</span>Trades</button>
+    <button class="tab"        id="tb-insights" onclick="nav('insights')"><span class="tab-icon">🧠</span>Insights</button>
+    <button class="tab"        id="tb-chat"     onclick="nav('chat')">    <span class="tab-icon">💬</span>Chat</button>
+    <button class="tab"        id="tb-settings" onclick="nav('settings')"><span class="tab-icon">⚙</span>Settings</button>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const ST = {
+  key:      '',
+  instr:    'NQ',
+  chartImg: null,   // data URL string or null
+  botImg:   null,   // data URL string or null
+  botOn:    false,
+  botSecs:  20,
+  botTimer: null,
+  lastComm: '',
+  trades:   [],     // [{id,instr,dir,entry,exit,qty,pnl,notes,date}]
+  history:  [],     // [{role:'user'|'assistant', content:string}]
+  journal:  [],     // [{date:isoString, text:string}]
+  flags:    [],     // [{date:isoString, type:string, note:string}]
+  deep:     null,   // last AI insight object or null
+};
+
+const MULT = { NQ:20, MNQ:2, ES:50, MES:5, CL:1000, GC:100, RTY:50, YM:5 };
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// GLOBAL ERROR HANDLER — shows exact error + line
+// ─────────────────────────────────────────────────────────────
+window.onerror = function(msg, src, line, col, err) {
+  const info = msg + (line ? ' (line ' + line + ')' : '');
+  // Show in chart output if visible, otherwise alert
+  const out = document.getElementById('chartOut');
+  if (out && document.getElementById('pg-chart').classList.contains('active')) {
+    out.innerHTML = '<div class="card" style="border-color:var(--r)"><div style="font-size:11px;color:var(--r);font-weight:600;margin-bottom:4px">JS ERROR</div><div style="font-size:12px;color:#9ca3af">' + info + '</div></div>';
+  }
+  return false;
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  ST.trades = lsGet('tsx_trades') || [];
+  ST.journal= lsGet('tsx_journal')|| [];
+  ST.flags  = lsGet('tsx_flags')  || [];
+  ST.deep   = lsGet('tsx_deep')   || null;
+
+  if (ST.key) {
+    G('apiIn').value = ST.key;
+    setConn(true);
+    G('apiWarn').style.display = 'none';
+  } else {
+    G('apiWarn').style.display = 'block';
+  }
+
+  refreshTrades();
+
+  // File inputs — must use addEventListener, not inline onchange, for iOS reliability
+  G('chartFile').addEventListener('change', function(e) { loadImg(e, 'chart'); });
+  G('botFile').addEventListener('change',   function(e) { loadImg(e, 'bot');   });
+
+  // Chat send button + enter key
+  G('chatSend').addEventListener('click', sendChat);
+  G('chatIn').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+  });
+
+  // PWA manifest
+  try {
+    const m = {
+      name:'TSX AI Pro', short_name:'TSX Pro',
+      start_url:'./', display:'standalone',
+      background_color:'#111318', theme_color:'#111318',
+      icons:[{
+        src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23111318'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='%234ade80'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E",
+        sizes:'192x192', type:'image/svg+xml'
+      }]
+    };
+    const blob = new Blob([JSON.stringify(m)], {type:'application/json'});
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch(e) { /* ignore */ }
+});
+
+// ─────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────
+function G(id) { return document.getElementById(id); }
+
+function lsGet(k) {
+  try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { /* ignore */ }
+}
+
+// Safe number formatting — never throws
+function fmt(n, dec) {
+  const num = Number(n);
+  if (!isFinite(num)) return '—';
+  return num.toFixed(dec);
+}
+
+// Escape HTML to prevent injection
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function setConn(on) {
+  G('dot').className = on ? 'dot on' : 'dot';
+  G('statusTxt').textContent = on ? 'Connected' : 'Not connected';
+}
+
+// ─────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  G('pg-'+page).classList.add('active');
+  G('tb-'+page).classList.add('active');
+  if (page === 'trades')   refreshTrades();
+  if (page === 'insights') refreshInsights();
+  if (page === 'chat')     setTimeout(() => G('chatIn').focus(), 200);
+}
+
+// ─────────────────────────────────────────────────────────────
+// INSTRUMENT PICKER
+// ─────────────────────────────────────────────────────────────
+function pickI(el) {
+  document.querySelectorAll('.ic').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  ST.instr = el.dataset.i;
+}
+
+// ─────────────────────────────────────────────────────────────
+// IMAGE LOADING — compress via canvas to prevent TypeError on large PNGs
+// ─────────────────────────────────────────────────────────────
+function loadImg(e, tab) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+
+  const reader = new FileReader();
+  reader.onerror = function() { alert('Could not read image. Please try again.'); };
+  reader.onload = function(ev) {
+    const raw = ev.target.result;
+    if (!raw || typeof raw !== 'string') { alert('Image load failed.'); return; }
+
+    // Compress aggressively — iOS Safari fetch() throws TypeError if body > ~5MB.
+    // Target ~150KB: max 900px wide, JPEG quality 0.6
+    const img = new Image();
+    img.onerror = function() { alert('Could not decode image. Try a different screenshot.'); };
+    img.onload = function() {
+      try {
+        var MAX = 900;
+        var w = img.naturalWidth || img.width || MAX;
+        var h = img.naturalHeight || img.height || MAX;
+        if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+        if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+        if (w < 1) w = 1;
+        if (h < 1) h = 1;
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var compressed = canvas.toDataURL('image/jpeg', 0.6);
+        if (tab === 'chart') {
+          ST.chartImg = compressed;
+          G('chartImg').src = compressed;
+          G('chartImg').style.display = 'block';
+          G('chartPH').style.display  = 'none';
+          G('chartZone').classList.add('has-img');
+        } else {
+          ST.botImg = compressed;
+          G('botImg').src = compressed;
+          G('botImg').style.display = 'block';
+          G('botPH').style.display  = 'none';
+          G('botZone').classList.add('has-img');
+        }
+      } catch(err) {
+        alert('Image processing error: ' + (err.message || err));
+      }
+    };
+    img.src = raw;
+    e.target.value = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// ANTHROPIC API
+// ─────────────────────────────────────────────────────────────
+
+// Build headers as plain object — Headers() object causes clone error on iOS Safari
+function makeHeaders(apiKey) {
+  return {
+    'Content-Type': 'application/json',
+    'x-api-key': String(apiKey),
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true',
+  };
+}
+
+// Detect if running from file:// (iOS won't allow cross-origin XHR from file://)
+function isFileProtocol() {
+  return window.location.protocol === 'file:';
+}
+
+// Core API call — uses fetch() which works correctly when served over https://
+function xhrPost(bodyObj) {
+  return new Promise(function(resolve, reject) {
+    var bodyStr;
+    try { bodyStr = JSON.stringify(bodyObj); }
+    catch(e) { return reject(new Error('Serialize error: ' + e.message)); }
+
+    if (isFileProtocol()) {
+      return reject(new Error(
+        'FILE:// PROTOCOL DETECTED\n\n' +
+        'iOS Safari blocks API calls from local files.\n\n' +
+        'Fix: Open this file in Safari on your Mac, then use\n' +
+        'File → Share → AirDrop to send to iPhone, OR\n' +
+        'host it free at tiiny.host or similar.\n\n' +
+        'See Settings tab for instructions.'
+      ));
+    }
+
+    var req = new XMLHttpRequest();
+    req.open('POST', 'https://api.anthropic.com/v1/messages', true);
+    req.setRequestHeader('Content-Type', 'application/json');
+    req.setRequestHeader('x-api-key', ST.key);
+    req.setRequestHeader('anthropic-version', '2023-06-01');
+    req.setRequestHeader('anthropic-dangerous-direct-browser-access', 'true');
+    req.timeout = 60000;
+
+    req.onload = function() {
+      var data;
+      try { data = JSON.parse(req.responseText); }
+      catch(e) { return reject(new Error('Response parse error (HTTP ' + req.status + '): ' + req.responseText.slice(0,100))); }
+      if (req.status < 200 || req.status >= 300) {
+        var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + req.status);
+        return reject(new Error(msg));
+      }
+      if (!data.content || !Array.isArray(data.content)) {
+        return reject(new Error('Unexpected shape: ' + JSON.stringify(data).slice(0,100)));
+      }
+      var text = data.content
+        .filter(function(b) { return b.type === 'text'; })
+        .map(function(b) { return b.text; })
+        .join('');
+      if (!text) return reject(new Error('Empty API response'));
+      resolve(text);
+    };
+    req.onerror   = function() { reject(new Error('Network error — check internet connection')); };
+    req.ontimeout = function() { reject(new Error('Timed out after 60s')); };
+    req.send(bodyStr);
+  });
+}
+
+// Single-turn call (vision or text)
+async function callClaude(system, userContent, model) {
+  if (!ST.key) throw new Error('No API key — go to Settings.');
+  return xhrPost({
+    model: model || 'claude-opus-4-5',
+    max_tokens: 2000,
+    system: String(system),
+    messages: [{ role: 'user', content: userContent }],
+  });
+}
+
+// Multi-turn chat call
+async function callChat(messages, system) {
+  if (!ST.key) throw new Error('No API key — go to Settings.');
+  var clean = messages.map(function(m) {
+    return { role: String(m.role), content: String(m.content) };
+  });
+  return xhrPost({
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 1024,
+    system: String(system),
+    messages: clean,
+  });
+}
+
+// Build vision content array — always jpeg after canvas compression
+function vision(dataUrl, prompt) {
+  if (!dataUrl || typeof dataUrl !== 'string') throw new Error('No image loaded. Please upload a screenshot first.');
+  var comma = dataUrl.indexOf(',');
+  if (comma === -1 || comma >= dataUrl.length - 1) throw new Error('Image data is corrupt. Please re-upload the screenshot.');
+  var b64 = dataUrl.slice(comma + 1);
+  if (!b64) throw new Error('Image is empty. Please re-upload the screenshot.');
+  return [
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+    { type: 'text',  text: String(prompt) },
+  ];
+}
+
+// Parse JSON from Claude response (strips markdown fences)
+function parseJ(raw) {
+  let s = raw.trim();
+  s = s.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+  return JSON.parse(s);
+}
+
+// ─────────────────────────────────────────────────────────────
+// CHART ANALYSIS
+// ─────────────────────────────────────────────────────────────
+const SYS_CHART = 'You are an elite futures trading analyst for a TopStep 50K funded account. Analyze chart screenshots with precision. TopStep rules: MaxDailyLoss=$1000, MaxDrawdown=$2000, ProfitTarget=$3000, NQ max 3 contracts. Return ONLY valid JSON with no markdown fences.';
+
+const SCHEMA_ANALYSIS = JSON.stringify({
+  instrument:'', timeframe:'', currentPrice:'',
+  trend:'Uptrend|Downtrend|Ranging', trendStrength:'Strong|Moderate|Weak',
+  momentum:'Bullish|Bearish|Neutral',
+  patterns:[{name:'',direction:'Bullish|Bearish',reliability:'High|Medium|Low',completion:'Forming|Complete',description:''}],
+  keyLevels:{support:[''],resistance:[''],vwap:''},
+  indicators:{rsi:'',macd:'',ema:'',volume:''},
+  bestSetup:{action:'Buy|Sell|Wait',confidence:'High|Medium|Low',entry:'',stopLoss:'',target1:'',target2:'',riskReward:'',contracts:1,dollarRisk:'',reasoning:'',invalidation:''},
+  topstepWarnings:[],
+  urgency:'Act Now|Wait for Setup|Stand Aside',
+  marketContext:'',
+});
+
+const SCHEMA_SETUPS = JSON.stringify({
+  marketBias:'Bullish|Bearish|Neutral', biasReason:'',
+  entries:[{type:'Primary|Secondary',direction:'Long|Short',entryZone:'',trigger:'',stopLoss:'',target1:'',target2:'',riskReward:'',contracts:1,dollarRisk:'',reasoning:'',confidence:'High|Medium|Low',invalidation:''}],
+  avoidIf:[''],
+});
+
+async function doAnalyze() {
+  if (!ST.key)      { nav('settings'); return; }
+  if (!ST.chartImg) { alert('Upload a chart screenshot first.'); return; }
+  showChartLoad(true, 'Analyzing chart...');
+  var step = 'init';
+  try {
+    step = 'building prompt';
+    const notes  = G('chartNotes').value.trim();
+    const prompt = 'Instrument: ' + ST.instr + '\nNotes: ' + (notes || 'none') + '\nAnalyze this chart. Return JSON:\n' + SCHEMA_ANALYSIS;
+    step = 'building vision payload';
+    const payload = vision(ST.chartImg, prompt);
+    step = 'calling API';
+    const raw    = await callClaude(SYS_CHART, payload);
+    step = 'parsing response';
+    const data   = parseJ(raw);
+    step = 'rendering';
+    renderAnalysis(data);
+  } catch(e) {
+    var msg = (e && (e.message || e.toString())) || 'Unknown error';
+    showErr('chartOut', '[step: ' + step + '] ' + msg);
+  }
+  showChartLoad(false);
+}
+
+async function doSetups() {
+  if (!ST.key)      { nav('settings'); return; }
+  if (!ST.chartImg) { alert('Upload a chart screenshot first.'); return; }
+  showChartLoad(true, 'Finding setups...');
+  try {
+    const prompt = 'Instrument: ' + ST.instr + '. TopStep: NQ max 3 contracts, $1000 daily loss limit.\nFind precise entry setups. Return JSON:\n' + SCHEMA_SETUPS;
+    const sys    = 'You are an elite futures entry analyst for a TopStep 50K funded account. Find high-probability setups. Return ONLY valid JSON with no markdown fences.';
+    const raw    = await callClaude(sys, vision(ST.chartImg, prompt));
+    const data   = parseJ(raw);
+    renderSetups(data);
+  } catch(e) {
+    showErr('chartOut', e.message);
+  }
+  showChartLoad(false);
+}
+
+function showChartLoad(on, txt) {
+  G('chartLoad').style.display = on ? 'flex' : 'none';
+  if (txt) G('chartLoadTxt').textContent = txt;
+  if (on)  G('chartOut').innerHTML = '';
+}
+
+function showErr(elId, msg) {
+  G(elId).innerHTML = '<div class="card" style="border-color:var(--r)"><span style="color:var(--r)">Error: ' + esc(msg) + '</span></div>';
+}
+
+function renderAnalysis(d) {
+  const setup  = d.bestSetup   || {};
+  const ind    = d.indicators  || {};
+  const lv     = d.keyLevels   || {};
+  const pats   = Array.isArray(d.patterns) ? d.patterns.filter(p => p && p.name) : [];
+  const warns  = Array.isArray(d.topstepWarnings) ? d.topstepWarnings.filter(Boolean) : [];
+  const trend  = d.trend || '';
+  const action = setup.action || 'Wait';
+
+  const tc = trend.includes('Up') ? 'var(--g)' : trend.includes('Down') ? 'var(--r)' : 'var(--a)';
+  const ac = action === 'Buy' ? 'var(--g)' : action === 'Sell' ? 'var(--r)' : 'var(--a)';
+  const urgCls = d.urgency === 'Act Now' ? 'bg' : d.urgency === 'Stand Aside' ? 'br2' : 'ba';
+
+  let h = '<div class="up">';
+
+  // Header
+  h += '<div class="card">';
+  h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">';
+  h += '<div><div style="font-size:18px;font-weight:700;color:' + tc + '">' + esc(d.instrument || ST.instr) + '</div>';
+  h += '<div style="font-size:13px;color:var(--mu)">' + esc(d.timeframe || '') + (d.currentPrice ? ' · @ ' + esc(d.currentPrice) : '') + '</div></div>';
+  h += '<span class="badge ' + urgCls + '">' + esc(d.urgency || '') + '</span></div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  h += '<span class="badge ' + (tc==='var(--g)'?'bg':tc==='var(--r)'?'br2':'ba') + '">' + esc(trend) + '</span>';
+  if (d.trendStrength) h += '<span class="badge bn">' + esc(d.trendStrength) + '</span>';
+  if (d.momentum)      h += '<span class="badge bn">' + esc(d.momentum) + '</span>';
+  h += '</div>';
+  if (d.marketContext) h += '<p style="font-size:13px;color:#9ca3af;line-height:1.6;margin-top:10px">' + esc(d.marketContext) + '</p>';
+  h += '</div>';
+
+  // Best setup
+  if (setup.action) {
+    const bgAlpha = ac==='var(--g)' ? 'rgba(74,222,128,0.08)' : ac==='var(--r)' ? 'rgba(248,113,113,0.08)' : 'rgba(251,146,60,0.08)';
+    h += '<div class="card" style="border-color:' + ac + '">';
+    h += '<div style="background:' + bgAlpha + ';border-radius:8px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-start">';
+    h += '<div><div style="font-size:10px;color:var(--mu);margin-bottom:3px">BEST SETUP</div>';
+    h += '<div style="font-size:28px;font-weight:700;color:' + ac + '">' + esc(action) + '</div>';
+    h += '<div style="font-size:12px;color:var(--mu)">' + (setup.contracts||1) + ' contract' + (setup.contracts>1?'s':'') + ' · ' + esc(setup.dollarRisk||'') + '</div></div>';
+    h += '<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:var(--b)">' + esc(setup.riskReward||'') + '</div>';
+    const confC = setup.confidence==='High'?'var(--g)':setup.confidence==='Low'?'var(--r)':'var(--a)';
+    h += '<div style="font-size:12px;color:' + confC + '">' + esc(setup.confidence||'') + '</div></div></div>';
+    h += '<div class="sg">';
+    h += '<div class="sc"><div class="sc-l">Entry</div><div class="sc-v" style="color:var(--b)">' + esc(setup.entry||'—') + '</div></div>';
+    h += '<div class="sc"><div class="sc-l">Stop Loss</div><div class="sc-v" style="color:var(--r)">' + esc(setup.stopLoss||'—') + '</div></div>';
+    h += '<div class="sc"><div class="sc-l">Target 1</div><div class="sc-v" style="color:var(--g)">' + esc(setup.target1||'—') + '</div></div>';
+    h += '<div class="sc"><div class="sc-l">Target 2</div><div class="sc-v" style="color:var(--g)">' + esc(setup.target2||'—') + '</div></div>';
+    h += '</div>';
+    if (setup.reasoning)    h += '<p style="font-size:12px;color:#9ca3af;line-height:1.6;margin-top:8px">' + esc(setup.reasoning) + '</p>';
+    if (setup.invalidation) h += '<p style="font-size:11px;color:var(--r);margin-top:6px">✗ Avoid if: ' + esc(setup.invalidation) + '</p>';
+    h += '</div>';
+  }
+
+  // Indicators + levels
+  const kvRows = [];
+  if (ind.rsi)    kvRows.push(kv('RSI', ind.rsi, 'var(--b)'));
+  if (ind.macd)   kvRows.push(kv('MACD', ind.macd, 'var(--a)'));
+  if (ind.ema)    kvRows.push(kv('EMA', ind.ema, 'var(--t)'));
+  if (ind.volume) kvRows.push(kv('Volume', ind.volume, 'var(--t)'));
+  if (lv.vwap && lv.vwap !== 'N/A') kvRows.push(kv('VWAP', lv.vwap, 'var(--b)'));
+  (Array.isArray(lv.resistance)?lv.resistance:[]).filter(Boolean).forEach(r => kvRows.push(kv('Resistance', r, 'var(--r)')));
+  (Array.isArray(lv.support)?lv.support:[]).filter(Boolean).forEach(s => kvRows.push(kv('Support', s, 'var(--g)')));
+  if (kvRows.length) {
+    h += '<div class="card"><div class="card-title">Indicators & Levels</div>' + kvRows.join('') + '</div>';
+  }
+
+  // Patterns
+  if (pats.length) {
+    h += '<div class="card"><div class="card-title">Patterns</div>';
+    pats.forEach(p => {
+      const pc = p.direction==='Bullish'?'var(--g)':p.direction==='Bearish'?'var(--r)':'var(--a)';
+      h += '<div style="border-left:3px solid '+pc+';padding:8px 12px;margin-bottom:8px;border-radius:0 6px 6px 0;background:rgba(0,0,0,0.15)">';
+      h += '<div style="font-size:13px;font-weight:600;color:'+pc+';margin-bottom:2px">'+esc(p.name)+'</div>';
+      h += '<div style="font-size:11px;color:var(--mu);margin-bottom:4px">'+esc(p.direction)+' · '+esc(p.reliability)+' · '+esc(p.completion)+'</div>';
+      h += '<div style="font-size:12px;color:#9ca3af;line-height:1.5">'+esc(p.description)+'</div></div>';
+    });
+    h += '</div>';
+  }
+
+  // TopStep warnings
+  if (warns.length) {
+    h += '<div class="card" style="border-color:var(--a)"><div class="card-title" style="color:var(--a)">⚠ TopStep Warnings</div>';
+    warns.forEach(w => { h += '<div style="display:flex;gap:8px;margin-bottom:6px"><span>⚠</span><span style="font-size:13px;color:#d97706;line-height:1.5">'+esc(w)+'</span></div>'; });
+    h += '</div>';
+  }
+
+  h += '</div>';
+  G('chartOut').innerHTML = h;
+  setTimeout(() => G('chartScroll').scrollTo({top:400,behavior:'smooth'}), 100);
+}
+
+function renderSetups(d) {
+  const bias = d.marketBias || 'Neutral';
+  const bc   = bias==='Bullish'?'var(--g)':bias==='Bearish'?'var(--r)':'var(--a)';
+  const bcls = bias==='Bullish'?'bg':bias==='Bearish'?'br2':'ba';
+  const entries = Array.isArray(d.entries) ? d.entries : [];
+
+  let h = '<div class="up"><div class="card" style="border-color:'+bc+'">';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  h += '<div class="card-title" style="margin:0">Entry Setups — '+esc(ST.instr)+'</div>';
+  h += '<span class="badge '+bcls+'">'+esc(bias)+'</span></div>';
+  if (d.biasReason) h += '<p style="font-size:13px;color:#9ca3af;line-height:1.6;margin-bottom:14px">'+esc(d.biasReason)+'</p>';
+
+  entries.forEach(e => {
+    const ec = e.direction==='Long'?'var(--g)':'var(--r)';
+    const ccls = e.confidence==='High'?'bg':e.confidence==='Low'?'br2':'ba';
+    h += '<div style="border:1px solid var(--br);border-radius:10px;padding:12px;margin-bottom:10px">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
+    h += '<span style="font-size:14px;font-weight:600;color:'+ec+'">'+esc(e.direction)+' — '+esc(e.type||'')+'</span>';
+    h += '<span class="badge '+ccls+'">'+esc(e.confidence||'')+'</span></div>';
+    h += '<div class="sg">';
+    h += '<div class="sc"><div class="sc-l">Entry</div><div class="sc-v" style="color:var(--b);font-size:13px">'+esc(e.entryZone||'—')+'</div></div>';
+    h += '<div class="sc"><div class="sc-l">Stop</div><div class="sc-v" style="color:var(--r);font-size:13px">'+esc(e.stopLoss||'—')+'</div></div>';
+    h += '<div class="sc"><div class="sc-l">Target 1</div><div class="sc-v" style="color:var(--g);font-size:13px">'+esc(e.target1||'—')+'</div></div>';
+    h += '<div class="sc"><div class="sc-l">R:R</div><div class="sc-v" style="color:var(--b);font-size:13px">'+esc(e.riskReward||'—')+'</div></div>';
+    h += '</div>';
+    if (e.reasoning) h += '<p style="font-size:12px;color:#9ca3af;line-height:1.5;margin-top:8px">'+esc(e.reasoning)+'</p>';
+    h += '</div>';
+  });
+  h += '</div></div>';
+  G('chartOut').innerHTML = h;
+  setTimeout(() => G('chartScroll').scrollTo({top:300,behavior:'smooth'}), 100);
+}
+
+function kv(label, val, color) {
+  return '<div class="kv"><span class="kv-k">'+esc(label)+'</span><span class="kv-v" style="color:'+color+';font-size:12px;max-width:60%;text-align:right">'+esc(String(val))+'</span></div>';
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI BOT / COMMENTARY
+// ─────────────────────────────────────────────────────────────
+const SYS_BOT = 'You are a live futures trading floor commentator for a TopStep 50K funded account trader. Give concise, actionable commentary. TopStep: $1,000 daily loss limit, $2,000 max drawdown. Return ONLY valid JSON with no markdown fences.';
+
+const SCHEMA_BOT = JSON.stringify({
+  commentary: '2-3 sentences',
+  alert: 'none|caution|warning|critical',
+  alertReason: '',
+  bias: 'Bullish|Bearish|Neutral',
+  nextKeyLevel: '',
+  signal: 'none|long_setup|short_setup|exit|stand_aside',
+});
+
+function setInterval2(s) {
+  ST.botSecs = s;
+  document.querySelectorAll('.int-c').forEach(b => b.classList.remove('sel'));
+  G('i'+s).classList.add('sel');
+}
+
+function toggleBot() {
+  if (ST.botOn) {
+    stopBot();
+  } else {
+    if (!ST.key)    { nav('settings'); return; }
+    if (!ST.botImg) { alert('Upload a chart image first.'); return; }
+    startBot();
+  }
+}
+
+function startBot() {
+  ST.botOn = true;
+  G('botBtn').textContent = '⏹ Stop';
+  G('botBtn').className   = 'btn btn-r';
+  G('dot').className      = 'dot on';
+  runBot();
+  ST.botTimer = setInterval(runBot, ST.botSecs * 1000);
+}
+
+function stopBot() {
+  ST.botOn = false;
+  clearInterval(ST.botTimer);
+  ST.botTimer = null;
+  G('botBtn').textContent = '▶ Start';
+  G('botBtn').className   = 'btn btn-g';
+  G('dot').className      = ST.key ? 'dot on' : 'dot';
+}
+
+async function runBot() {
+  if (!ST.botImg || !ST.botOn) return;
+  try {
+    const prompt = 'Instrument: ' + ST.instr + '\nPrevious commentary: ' + (ST.lastComm || 'none') + '\nProvide fresh commentary. Return JSON:\n' + SCHEMA_BOT;
+    const raw  = await callClaude(SYS_BOT, vision(ST.botImg, prompt));
+    const data = parseJ(raw);
+    ST.lastComm = data.commentary || '';
+    addCommItem(data);
+  } catch(e) {
+    addCommText('Error: ' + e.message);
+  }
+}
+
+function addCommItem(d) {
+  const feed  = G('botFeed');
+  const empty = feed.querySelector('.empty');
+  if (empty) empty.remove();
+
+  const ts  = new Date().toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const cls = d.alert==='critical'?'crit':d.alert==='warning'||d.alert==='caution'?'warn':'';
+  const bc  = d.bias==='Bullish'?'var(--g)':d.bias==='Bearish'?'var(--r)':'var(--a)';
+
+  const el = document.createElement('div');
+  el.className = 'comm-item ' + cls + ' up';
+
+  let inner = '<div class="comm-time">' + ts + ' · Bias: <span style="color:'+bc+'">'+esc(d.bias||'')+'</span>';
+  if (d.nextKeyLevel) inner += ' · Watch: <span style="color:var(--b)">'+esc(d.nextKeyLevel)+'</span>';
+  inner += '</div>';
+  if (d.signal && d.signal !== 'none') {
+    inner += '<div style="font-size:10px;color:var(--g);font-weight:600;margin-bottom:3px">► '+esc(d.signal.toUpperCase().replace(/_/g,' '))+'</div>';
+  }
+  inner += '<div class="comm-text">'+esc(d.commentary||'')+'</div>';
+  if (d.alertReason) inner += '<div style="font-size:11px;color:var(--a);margin-top:4px">⚠ '+esc(d.alertReason)+'</div>';
+
+  el.innerHTML = inner;
+  feed.insertBefore(el, feed.firstChild);
+}
+
+function addCommText(msg) {
+  const el = document.createElement('div');
+  el.className = 'comm-item';
+  el.innerHTML = '<div class="comm-text" style="color:var(--mu)">'+esc(msg)+'</div>';
+  G('botFeed').insertBefore(el, G('botFeed').firstChild);
+}
+
+function clearFeed() {
+  G('botFeed').innerHTML = '<div class="empty">Commentary cleared.</div>';
+  ST.lastComm = '';
+}
+
+// ─────────────────────────────────────────────────────────────
+// TRADES
+// ─────────────────────────────────────────────────────────────
+function getMetrics() {
+  if (!ST.trades.length) return null;
+
+  let total = 0, maxDD = 0, peak = 0, run = 0;
+  let winSum = 0, winCnt = 0, lossSum = 0, lossCnt = 0;
+
+  ST.trades.forEach(t => {
+    const p = Number(t.pnl) || 0;
+    total += p;
+    if (p > 0) { winSum  += p; winCnt++;  }
+    else        { lossSum += p; lossCnt++; }
+    run  += p;
+    peak  = Math.max(peak, run);
+    maxDD = Math.max(maxDD, peak - run);
+  });
+
+  const winRate = winCnt / ST.trades.length * 100;
+  const avgW    = winCnt   > 0 ? winSum  / winCnt   : 0;
+  const avgL    = lossCnt  > 0 ? lossSum / lossCnt  : 0;
+  // rr: ratio of avg win to avg loss magnitude. Only compute when both exist.
+  let rr = 0;
+  if (winCnt > 0 && lossCnt > 0 && avgL !== 0) {
+    rr = Math.abs(avgW / avgL);
+  }
+
+  const today    = new Date().toISOString().slice(0, 10);
+  const todayPnl = ST.trades
+    .filter(t => (t.date || '').slice(0, 10) === today)
+    .reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+
+  const status =
+    (maxDD >= 2000 || todayPnl <= -1000) ? 'FAILING' :
+    (maxDD >= 1600 || todayPnl <= -750)  ? 'AT RISK'  :
+    total >= 3000                         ? 'TARGET HIT' : 'PASSING';
+
+  return { total, winCnt, lossCnt, winRate, avgW, avgL, rr, maxDD, todayPnl, status };
+}
+
+function addTrade() {
+  const instr = G('tI').value;
+  const dir   = G('tD').value;
+  const entry = parseFloat(G('tEn').value);
+  const exit  = parseFloat(G('tEx').value);
+  const qty   = parseInt(G('tQ').value) || 1;
+  const notes = G('tN').value.trim();
+  const rawPnl= parseFloat(G('tP').value);
+
+  let pnl;
+  if (!isNaN(rawPnl)) {
+    pnl = rawPnl;
+  } else if (!isNaN(entry) && !isNaN(exit)) {
+    const mult = MULT[instr] || 50;
+    pnl = (exit - entry) * (dir === 'Long' ? 1 : -1) * mult * qty;
+  } else {
+    G('tMsg').style.color = 'var(--r)';
+    G('tMsg').textContent = 'Enter entry + exit prices, or a P&L.';
+    return;
+  }
+
+  const trade = {
+    id:    'T' + String(ST.trades.length + 1).padStart(3, '0'),
+    instr, dir, entry, exit, qty,
+    pnl:   Math.round(pnl * 100) / 100,
+    notes,
+    date:  new Date().toISOString(),
+  };
+  ST.trades.push(trade);
+  lsSet('tsx_trades', ST.trades);
+
+  // Clear fields
+  ['tEn','tEx','tP','tN'].forEach(id => { G(id).value = ''; });
+  G('tMsg').style.color   = pnl >= 0 ? 'var(--g)' : 'var(--r)';
+  G('tMsg').textContent   = '✓ Logged — P&L: ' + (pnl >= 0 ? '+' : '') + '$' + fmt(pnl, 2);
+  refreshTrades();
+}
+
+function calcPnl() {
+  const instr = G('tI').value;
+  const dir   = G('tD').value;
+  const entry = parseFloat(G('tEn').value);
+  const exit  = parseFloat(G('tEx').value);
+  const qty   = parseInt(G('tQ').value) || 1;
+
+  if (isNaN(entry) || isNaN(exit)) {
+    G('tMsg').style.color   = 'var(--r)';
+    G('tMsg').textContent   = 'Enter entry and exit prices first.';
+    return;
+  }
+  const mult = MULT[instr] || 50;
+  const pnl  = (exit - entry) * (dir === 'Long' ? 1 : -1) * mult * qty;
+  G('tP').value           = fmt(pnl, 2);
+  G('tMsg').style.color   = pnl >= 0 ? 'var(--g)' : 'var(--r)';
+  G('tMsg').textContent   = 'Calculated: ' + (pnl >= 0 ? '+' : '') + '$' + fmt(pnl, 2);
+}
+
+function clearTrades() {
+  if (!confirm('Delete all trade history?')) return;
+  ST.trades = [];
+  lsSet('tsx_trades', []);
+  refreshTrades();
+}
+
+function refreshTrades() {
+  const m  = getMetrics();
+  const sc = { PASSING:'bg', 'AT RISK':'ba', FAILING:'br2', 'TARGET HIT':'bb' };
+
+  if (!m) {
+    G('tsStatus').textContent = 'No trades';
+    G('tsStatus').className   = 'badge bn';
+    G('sWR').textContent = '—'; G('sWR').style.color = 'var(--mu)';
+    G('sPnl').textContent= '$0';G('sPnl').style.color= 'var(--mu)';
+    G('sRR').textContent = '—'; G('sRR').style.color = 'var(--mu)';
+    setBar('bPnl','lPnl',0,3000,'$0 / $3,000',true);
+    setBar('bDD', 'lDD', 0,2000,'$0 / $2,000',false);
+    setBar('bDay','lDay',0,1000,'$0 / $1,000',false);
+    G('tradeList').innerHTML = '<div class="empty" style="padding:16px">No trades yet.</div>';
+    return;
+  }
+
+  G('tsStatus').textContent = m.status;
+  G('tsStatus').className   = 'badge ' + (sc[m.status] || 'bn');
+
+  G('sWR').textContent = fmt(m.winRate, 0) + '%';
+  G('sWR').style.color = m.winRate >= 50 ? 'var(--g)' : 'var(--r)';
+
+  G('sPnl').textContent = (m.total >= 0 ? '+' : '') + '$' + fmt(m.total, 0);
+  G('sPnl').style.color = m.total >= 0 ? 'var(--g)' : 'var(--r)';
+
+  G('sRR').textContent = m.rr > 0 ? fmt(m.rr, 2) + ':1' : '—';
+  G('sRR').style.color = m.rr >= 1.5 ? 'var(--g)' : m.rr > 0 ? 'var(--a)' : 'var(--mu)';
+
+  const earned   = Math.max(m.total, 0);
+  const dailyLoss= Math.max(-m.todayPnl, 0);
+
+  setBar('bPnl','lPnl', earned,    3000, '$' + fmt(earned,0)    + ' / $3,000', true);
+  setBar('bDD', 'lDD',  m.maxDD,   2000, '$' + fmt(m.maxDD,0)   + ' / $2,000', false);
+  setBar('bDay','lDay', dailyLoss, 1000, '$' + fmt(dailyLoss,0) + ' / $1,000', false);
+
+  // Trade history
+  G('tradeList').innerHTML = [...ST.trades].reverse().map(t => {
+    const p   = Number(t.pnl) || 0;
+    const c   = p >= 0 ? 'var(--g)' : 'var(--r)';
+    const dc  = t.dir === 'Long' ? 'var(--g)' : 'var(--r)';
+    return '<div class="trade-row">'
+      + '<div>'
+        + '<div style="font-size:14px;font-weight:600;color:'+dc+'">' + esc(t.instr) + ' <span style="font-size:12px;font-weight:400;color:var(--mu)">' + esc(t.dir) + '</span></div>'
+        + '<div style="font-size:11px;color:var(--mu)">' + (t.date||'').slice(0,10) + (t.notes ? ' · ' + esc(t.notes) : '') + '</div>'
+      + '</div>'
+      + '<div style="font-size:16px;font-weight:600;color:'+c+'">' + (p>=0?'+':'') + '$' + fmt(p,0) + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// setBar: good=true means higher is better (profit), false means lower is better (drawdown/loss)
+function setBar(barId, lblId, val, max, label, good) {
+  const pct = Math.min(Math.max(val / max, 0), 1) * 100;
+  let color;
+  if (good) {
+    color = pct >= 90 ? 'var(--b)' : pct >= 50 ? 'var(--g)' : 'var(--mu)';
+  } else {
+    color = pct >= 85 ? 'var(--r)' : pct >= 60 ? 'var(--a)' : 'var(--g)';
+  }
+  G(barId).style.width      = pct + '%';
+  G(barId).style.background = color;
+  G(lblId).textContent      = label;
+  G(lblId).style.color      = color;
+}
+
+// ─────────────────────────────────────────────────────────────
+// INSIGHTS
+// ─────────────────────────────────────────────────────────────
+// Build a plain-text trader memory summary for AI context
+function buildMemory() {
+  const m = getMetrics();
+  const parts = [];
+
+  if (m) {
+    parts.push(
+      'Trades: ' + ST.trades.length +
+      ', Win rate: ' + fmt(m.winRate, 0) + '%' +
+      ', Net P&L: $' + fmt(m.total, 0) +
+      ', R:R: ' + (m.rr > 0 ? fmt(m.rr, 2) : 'N/A') +
+      ', Max drawdown: $' + fmt(m.maxDD, 0) +
+      ', Status: ' + m.status
+    );
+
+    // By instrument
+    const byI = {};
+    ST.trades.forEach(t => {
+      if (!byI[t.instr]) byI[t.instr] = {w:0,l:0,pnl:0};
+      const p = Number(t.pnl) || 0;
+      byI[t.instr].pnl += p;
+      p > 0 ? byI[t.instr].w++ : byI[t.instr].l++;
+    });
+    const instrLine = Object.entries(byI).map(([k,v]) => k+':'+v.w+'W/'+v.l+'L $'+fmt(v.pnl,0)).join(', ');
+    if (instrLine) parts.push('By instrument: ' + instrLine);
+
+    // Last 5 trades
+    const last5 = ST.trades.slice(-5).map(t => {
+      const p = Number(t.pnl) || 0;
+      return (t.dir||'')[0] + (t.instr||'') + ' ' + (p>=0?'+':'') + '$' + fmt(p,0);
+    }).join(', ');
+    if (last5) parts.push('Last 5 trades: ' + last5);
+  }
+
+  if (ST.flags.length) {
+    const fc = {};
+    ST.flags.forEach(f => { fc[f.type] = (fc[f.type]||0) + 1; });
+    parts.push('Flagged mistakes: ' + Object.entries(fc).map(([k,v]) => k+'('+v+'x)').join(', '));
+  }
+
+  if (ST.journal.length) {
+    const recent = ST.journal.slice(-3).map(j => '['+String(j.date||'').slice(0,10)+'] '+String(j.text||'').slice(0,100)).join('\n');
+    parts.push('Recent journal:\n' + recent);
+  }
+
+  if (ST.deep && ST.deep.summary) {
+    parts.push('Previous AI insight: ' + ST.deep.summary);
+  }
+
+  return parts.join('\n');
+}
+
+function calcScores() {
+  const fc = {};
+  ST.flags.forEach(f => { fc[f.type] = (fc[f.type]||0) + 1; });
+  const m = getMetrics();
+
+  let disc = 70;
+  disc -= Math.min((fc.revenge||0)*8, 24);
+  disc -= Math.min((fc.fomo||0)*6, 18);
+  disc -= Math.min((fc.tilt||0)*7, 21);
+  disc -= Math.min((fc.no_stop||0)*10, 20);
+  disc += Math.min(ST.journal.length * 3, 15);
+  disc = Math.max(0, Math.min(100, Math.round(disc)));
+
+  let cons = 50;
+  if (m && ST.trades.length >= 3) {
+    cons += Math.round((m.winRate - 50) * 0.6);
+    if (m.rr > 0) cons += Math.min(Math.round((m.rr - 1) * 10), 20);
+    let run2=0, maxL=0;
+    ST.trades.forEach(t => {
+      if ((Number(t.pnl)||0) <= 0) { run2++; maxL = Math.max(maxL, run2); }
+      else run2 = 0;
+    });
+    cons -= maxL * 4;
+  }
+  cons = Math.max(0, Math.min(100, Math.round(cons)));
+
+  let risk = 80;
+  if (m) risk -= Math.round((m.maxDD / 2000) * 30);
+  risk -= Math.min((fc.oversize||0)*8, 24);
+  risk -= Math.min((fc.no_stop||0)*10, 20);
+  if (m && m.rr >= 1.5) risk += 10;
+  risk = Math.max(0, Math.min(100, Math.round(risk)));
+
+  return { disc, cons, risk };
+}
+
+function scoreColor(s) {
+  return s >= 70 ? 'var(--g)' : s >= 45 ? 'var(--a)' : 'var(--r)';
+}
+
+function refreshInsights() {
+  const m = getMetrics();
+
+  G('insightSub').textContent = ST.trades.length
+    ? ST.trades.length + ' trades · ' + ST.journal.length + ' journal entries · ' + ST.flags.length + ' flagged'
+    : 'Log trades to build your profile.';
+
+  if (m || ST.flags.length) {
+    const sc = calcScores();
+    G('scD').textContent = sc.disc; G('scD').style.color = scoreColor(sc.disc);
+    G('scC').textContent = sc.cons; G('scC').style.color = scoreColor(sc.cons);
+    G('scR').textContent = sc.risk; G('scR').style.color = scoreColor(sc.risk);
+  }
+
+  if (ST.deep) {
+    G('aiCard').style.display = 'block';
+    renderDeep(ST.deep);
+  }
+
+  renderWrongPats();
+  renderWinPats();
+  renderJList();
+  renderFList();
+}
+
+function renderWrongPats() {
+  const el = G('wrongPats');
+  const items = [];
+  const m  = getMetrics();
+  const fc = {};
+  ST.flags.forEach(f => { fc[f.type] = (fc[f.type]||0) + 1; });
+
+  if (m && m.rr > 0 && m.rr < 0.8 && ST.trades.length >= 5) {
+    items.push({ icon:'🚨', text:'Avg loss ($'+fmt(Math.abs(m.avgL),0)+') exceeds avg win ($'+fmt(m.avgW,0)+'). You need >55% win rate to be profitable.', color:'var(--r)' });
+  }
+
+  let run=0, maxRun=0;
+  ST.trades.forEach(t => {
+    if ((Number(t.pnl)||0) <= 0) { run++; maxRun = Math.max(maxRun, run); } else run=0;
+  });
+  if (maxRun >= 3) {
+    items.push({ icon:'⚠️', text: maxRun + ' consecutive losses at some point — high tilt risk.', color:'var(--a)' });
+  }
+
+  const LABELS = {revenge:'Revenge trading',fomo:'FOMO entries',early_exit:'Exiting too early',late_exit:'Holding too long',no_stop:'No stop loss',oversize:'Oversizing positions',news:'News trading',tilt:'Trading on tilt'};
+  Object.entries(fc).sort((a,b)=>b[1]-a[1]).forEach(([k,v]) => {
+    if (v >= 2) {
+      items.push({
+        icon: v >= 4 ? '🚨' : '⚠️',
+        text: '"' + (LABELS[k]||k) + '" flagged ' + v + ' times — recurring issue.',
+        color: v >= 4 ? 'var(--r)' : 'var(--a)',
+      });
+    }
+  });
+
+  if (!items.length) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--g);padding:8px 0">✓ No major patterns detected yet. Keep logging!</div>';
+    return;
+  }
+  el.innerHTML = items.map(i =>
+    '<div class="ii"><span style="font-size:18px;flex-shrink:0">'+i.icon+'</span>'
+    +'<span class="ii-text" style="color:'+i.color+'">'+esc(i.text)+'</span></div>'
+  ).join('');
+}
+
+function renderWinPats() {
+  const el   = G('winPats');
+  const wins = ST.trades.filter(t => (Number(t.pnl)||0) > 0);
+  if (wins.length < 2) {
+    el.innerHTML = '<div class="empty" style="padding:10px;font-size:12px">Need more wins to find your edge.</div>';
+    return;
+  }
+
+  const items = [];
+
+  // Best instrument
+  const byI = {};
+  ST.trades.forEach(t => {
+    if (!byI[t.instr]) byI[t.instr] = {w:0,l:0,pnl:0};
+    const p = Number(t.pnl)||0;
+    byI[t.instr].pnl += p;
+    p > 0 ? byI[t.instr].w++ : byI[t.instr].l++;
+  });
+  const best = Object.entries(byI).filter(([,v]) => v.w+v.l >= 2).sort((a,b) => b[1].pnl-a[1].pnl)[0];
+  if (best) {
+    const [k,v] = best;
+    const wr = Math.round(v.w/(v.w+v.l)*100);
+    items.push('Best instrument: <strong style="color:var(--g)">' + esc(k) + '</strong> — ' + wr + '% win rate');
+  }
+
+  // Long vs Short
+  const longs  = ST.trades.filter(t => t.dir === 'Long');
+  const shorts = ST.trades.filter(t => t.dir === 'Short');
+  if (longs.length >= 2 && shorts.length >= 2) {
+    const lwr = longs.filter(t=>(Number(t.pnl)||0)>0).length / longs.length * 100;
+    const swr = shorts.filter(t=>(Number(t.pnl)||0)>0).length / shorts.length * 100;
+    if (Math.abs(lwr - swr) > 15) {
+      const better = lwr > swr ? 'Long' : 'Short';
+      items.push('You win more going <strong style="color:var(--g)">' + better + '</strong> (' + fmt(Math.max(lwr,swr),0) + '% win rate)');
+    }
+  }
+
+  const avgWin = wins.reduce((a,t)=>(a + (Number(t.pnl)||0)), 0) / wins.length;
+  items.push('Average winning trade: <strong style="color:var(--g)">$' + fmt(avgWin,0) + '</strong>');
+
+  el.innerHTML = items.map(i =>
+    '<div class="ii"><span style="font-size:18px">✅</span><span class="ii-text">'+i+'</span></div>'
+  ).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// JOURNAL
+// ─────────────────────────────────────────────────────────────
+function saveJournal() {
+  const text = G('jInput').value.trim();
+  if (!text) return;
+  ST.journal.push({ date: new Date().toISOString(), text });
+  lsSet('tsx_journal', ST.journal);
+  G('jInput').value = '';
+  G('jMsg').textContent = '✓ Saved';
+  setTimeout(() => { G('jMsg').textContent = ''; }, 2000);
+  renderJList();
+}
+
+function renderJList() {
+  G('jList').innerHTML = [...ST.journal].reverse().slice(0,5).map(j =>
+    '<div style="border-top:1px solid var(--br);padding:10px 0;margin-top:8px">'
+    + '<div style="font-size:11px;color:var(--mu);margin-bottom:4px">' + esc(String(j.date||'').slice(0,10)) + '</div>'
+    + '<div style="font-size:13px;color:#9ca3af;line-height:1.6">' + esc(String(j.text||'')) + '</div>'
+    + '</div>'
+  ).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// FLAG MISTAKES
+// ─────────────────────────────────────────────────────────────
+function flagIt() {
+  const type = G('fType').value;
+  const note = G('fNote').value.trim();
+  ST.flags.push({ date: new Date().toISOString(), type, note });
+  lsSet('tsx_flags', ST.flags);
+  G('fNote').value = '';
+  renderFList();
+  renderWrongPats();
+}
+
+const FLAG_LABELS = {
+  revenge:'Revenge', fomo:'FOMO', early_exit:'Early exit',
+  late_exit:'Late exit', no_stop:'No stop', oversize:'Oversize',
+  news:'News trade', tilt:'On tilt', other:'Other'
+};
+
+function renderFList() {
+  G('fList').innerHTML = [...ST.flags].reverse().slice(0,6).map(f =>
+    '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--br2)">'
+    + '<span>🚩</span>'
+    + '<div>'
+      + '<div style="font-size:13px;font-weight:500;color:var(--a)">' + esc(FLAG_LABELS[f.type]||f.type) + '</div>'
+      + '<div style="font-size:11px;color:var(--mu)">' + esc(String(f.date||'').slice(0,10)) + (f.note ? ' · ' + esc(f.note) : '') + '</div>'
+    + '</div></div>'
+  ).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI DEEP ANALYSIS
+// ─────────────────────────────────────────────────────────────
+async function runAI() {
+  if (!ST.key) { nav('settings'); return; }
+  if (ST.trades.length < 2) { alert('Log at least 2 trades first.'); return; }
+
+  G('aiCard').style.display = 'block';
+  G('aiLoad').style.display = 'flex';
+  G('aiOut').innerHTML = '';
+
+  const memory = buildMemory();
+  const schema = JSON.stringify({
+    summary: '2-3 sentence overall assessment',
+    topMistake: 'single biggest issue to fix now',
+    weeklyFocus: 'one specific thing to work on this week',
+    wrongfulPatterns: ['pattern description'],
+    winningEdge: ['what the trader does well'],
+    psychologyNote: 'observation about trading psychology',
+    riskRating: 'Low|Medium|High',
+    improvementPlan: ['step 1', 'step 2', 'step 3'],
+  });
+  const system = 'You are an elite trading performance coach specializing in TopStep funded futures traders. Analyze trader data, identify wrongful patterns, behavioral issues, and edges. Be direct and specific. Return ONLY valid JSON with no markdown fences.';
+  const prompt = 'Analyze this trader:\n\n' + memory + '\n\nReturn JSON:\n' + schema;
+
+  try {
+    const raw  = await callClaude(system, [{ type:'text', text:prompt }], 'claude-haiku-4-5-20251001');
+    const data = parseJ(raw);
+    data._date = new Date().toISOString();
+    ST.deep = data;
+    lsSet('tsx_deep', data);
+    renderDeep(data);
+  } catch(e) {
+    G('aiOut').innerHTML = '<span style="color:var(--r)">Error: ' + esc(e.message) + '</span>';
+  }
+  G('aiLoad').style.display = 'none';
+}
+
+function renderDeep(d) {
+  const rc = d.riskRating==='Low'?'var(--g)':d.riskRating==='Medium'?'var(--a)':'var(--r)';
+  let h = '';
+
+  if (d._date) h += '<div style="font-size:11px;color:var(--mu);margin-bottom:12px">Updated ' + esc(String(d._date||'').slice(0,10)) + ' · Risk: <span style="color:'+rc+';font-weight:600">'+esc(d.riskRating||'')+'</span></div>';
+  if (d.summary)     h += '<p style="font-size:14px;color:#e5e7eb;line-height:1.7;margin-bottom:14px">'+esc(d.summary)+'</p>';
+  if (d.topMistake)  h += '<div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-size:10px;color:var(--r);font-weight:600;margin-bottom:4px">TOP MISTAKE</div><div style="font-size:13px;color:#d1d5db;line-height:1.6">'+esc(d.topMistake)+'</div></div>';
+  if (d.weeklyFocus) h += '<div style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-size:10px;color:var(--g);font-weight:600;margin-bottom:4px">THIS WEEK\'S FOCUS</div><div style="font-size:13px;color:#d1d5db;line-height:1.6">'+esc(d.weeklyFocus)+'</div></div>';
+
+  if (Array.isArray(d.wrongfulPatterns) && d.wrongfulPatterns.length) {
+    h += '<div style="font-size:10px;color:var(--mu);font-weight:600;letter-spacing:0.5px;margin:12px 0 6px">WRONGFUL PATTERNS</div>';
+    d.wrongfulPatterns.forEach(p => { h += '<div class="ii"><span style="color:var(--r);font-size:16px">✗</span><span class="ii-text">'+esc(String(p))+'</span></div>'; });
+  }
+  if (Array.isArray(d.winningEdge) && d.winningEdge.length) {
+    h += '<div style="font-size:10px;color:var(--mu);font-weight:600;letter-spacing:0.5px;margin:12px 0 6px">YOUR EDGE</div>';
+    d.winningEdge.forEach(p => { h += '<div class="ii"><span style="color:var(--g);font-size:16px">✓</span><span class="ii-text">'+esc(String(p))+'</span></div>'; });
+  }
+  if (d.psychologyNote) h += '<div style="font-size:10px;color:var(--mu);font-weight:600;letter-spacing:0.5px;margin:12px 0 6px">PSYCHOLOGY</div><p style="font-size:13px;color:#9ca3af;line-height:1.6;font-style:italic">'+esc(d.psychologyNote)+'</p>';
+
+  if (Array.isArray(d.improvementPlan) && d.improvementPlan.length) {
+    h += '<div style="font-size:10px;color:var(--mu);font-weight:600;letter-spacing:0.5px;margin:12px 0 6px">IMPROVEMENT PLAN</div>';
+    d.improvementPlan.forEach((s, i) => {
+      h += '<div style="display:flex;gap:10px;margin-bottom:8px">'
+        + '<span style="background:var(--s2);color:var(--b);font-size:11px;font-weight:700;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</span>'
+        + '<span style="font-size:13px;color:#9ca3af;line-height:1.6">'+esc(String(s))+'</span></div>';
+    });
+  }
+
+  G('aiOut').innerHTML = h;
+}
+
+// ─────────────────────────────────────────────────────────────
+// CHAT
+// ─────────────────────────────────────────────────────────────
+async function sendChat() {
+  const input = G('chatIn');
+  const msg   = input.value.trim();
+  if (!msg) return;
+  if (!ST.key) { nav('settings'); return; }
+
+  input.value = '';
+  addBubble('user', msg);
+
+  // Push to history as plain string content
+  ST.history.push({ role: 'user', content: msg });
+
+  G('chatLoad').style.display = 'flex';
+  scrollChat();
+
+  // Build system prompt with trader context
+  let memory = '';
+  try { memory = buildMemory(); } catch(e) { memory = ''; }
+
+  const system = 'You are an expert futures trading assistant for a TopStep 50K funded account trader. Expert in NQ, ES, CL, GC, and other futures. TopStep rules: $1,000 daily loss limit, $2,000 max drawdown, $3,000 profit target, NQ max 3 contracts. Give clear, practical, actionable answers.'
+    + (memory ? '\n\nTRADER CONTEXT:\n' + memory : '');
+
+  try {
+    // Only send last 10 messages to keep payload small
+    const msgs = ST.history.slice(-10).map(m => ({
+      role:    String(m.role),
+      content: String(m.content),
+    }));
+
+    const reply = await callChat(msgs, system);
+    ST.history.push({ role: 'assistant', content: reply });
+    G('chatLoad').style.display = 'none';
+    addBubble('ai', reply);
+  } catch(e) {
+    G('chatLoad').style.display = 'none';
+    addBubble('sys', '⚠ ' + e.message);
+  }
+
+  scrollChat();
+}
+
+function addBubble(type, text) {
+  const body = G('chatBody');
+  const el   = document.createElement('div');
+
+  if (type === 'user') {
+    el.className   = 'bubble u';
+    el.textContent = text;
+  } else if (type === 'ai') {
+    el.className  = 'bubble a';
+    // Format newlines but escape HTML
+    el.innerHTML  = '<div class="bfrom">AI ANALYST</div>' + esc(text).replace(/\n/g, '<br>');
+  } else {
+    el.className  = 'bubble s';
+    el.textContent= text;
+  }
+
+  body.appendChild(el);
+  scrollChat();
+}
+
+function scrollChat() {
+  const el = G('chatBody');
+  requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+}
+
+// ─────────────────────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────────────────────
+function saveKey() {
+  const k = G('apiIn').value.trim();
+  ST.key  = k;
+  lsSet('tsx_key', k);
+
+  const el = G('keyMsg');
+  if (k) {
+    setConn(true);
+    el.style.color   = 'var(--g)';
+    el.textContent   = '✓ Connected';
+    G('apiWarn').style.display = 'none';
+  } else {
+    setConn(false);
+    el.style.color   = 'var(--a)';
+    el.textContent   = '⚠ No key entered';
+  }
+}
+
+function toggleKey() {
+  const inp = G('apiIn');
+  inp.type  = inp.type === 'password' ? 'text' : 'password';
+}
+
+function nuke() {
+  if (!confirm('Delete ALL data — trades, journal, patterns, API key?')) return;
+  try { localStorage.clear(); } catch(e) { /* ignore */ }
+  ST.trades  = [];
+  ST.journal = [];
+  ST.flags   = [];
+  ST.deep    = null;
+  ST.key     = '';
+  ST.history = [];
+  G('apiIn').value  = '';
+  G('keyMsg').textContent = '';
+  G('apiWarn').style.display = 'block';
+  setConn(false);
+  refreshTrades();
+}
+</script>
+
+</body>
+</html>
